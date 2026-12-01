@@ -2,151 +2,162 @@
 
 **Connecting Lives Through Intelligent Blood and Organ Management**
 
-BloodLink is a full-stack DBMS web application built with **React + TypeScript + Tailwind CSS**, **Node.js + Express**, and a normalized **PostgreSQL** relational database (12 tables in 3NF).
+BloodLink is a full-stack DBMS web application designed to support emergency blood inventory management, donor registration, hospital blood requests, blood allocation, and academic organ compatibility matching.
 
-> **Academic Disclaimer:** The organ compatibility scoring module (`fn_calculate_organ_compatibility`) is an academic DBMS simulation only. It is not a clinically validated organ-allocation system. All real clinical decisions must be made by qualified medical professionals.
+It demonstrates relational database design, SQL queries, PostgreSQL functions and triggers, transaction management, backend API development, authentication, role-based access control, and cloud deployment.
 
----
+## Live Demo
 
-## Architecture & Tech Stack
+**Application:** https://bloodlink-emergency-blood-organ-dbms.onrender.com
 
-- **Frontend:** React 19, TypeScript, Tailwind CSS v4, Lucide Icons
-- **Backend:** Node.js, Express, REST APIs, `scrypt` password hashing, HMAC-SHA256 bearer token auth, role-based access control (`Administrator`, `Blood Bank Staff`, `Hospital Staff`)
-- **Database:** PostgreSQL (`pg` pool with parameterized SQL queries, transactions, views, PL/pgSQL functions, triggers, and `CHECK` / `FOREIGN KEY` constraints)
+> Note: The application is hosted on Render's free instance, which may sleep after inactivity. The first request after a period of inactivity can take approximately 50 seconds or more to respond.
 
----
+## Project Overview
 
-## PostgreSQL Schema (12 Normalized 3NF Tables)
+BloodLink provides a centralized platform connecting blood banks, hospitals, donors, and authorized staff.
 
-1. `hospitals` — Partner hospitals and emergency contacts
-2. `users` — Staff accounts with hashed passwords and RBAC roles
-3. `donors` — Blood donor registry with weight, blood group, and eligibility tracking
-4. `donations` — Individual collection records linked to donors and staff
-5. `blood_inventory` — Blood units, components, expiry dates, storage locations, and status
-6. `blood_requests` — Hospital blood requests with urgency levels and fulfillment counts
-7. `blood_allocations` — Transactional mapping between requests, blood units, and hospitals
-8. `organ_donors` — Organ donor registry with consent verification and HLA-A/B/DR typing
-9. `organ_recipients` — Waitlist patients with required organ, urgency, and HLA profile
-10. `organ_matches` — Scored donor-recipient pairs with compatibility explanations
-11. `organ_allocations` — Confirmed organ allocation records
-12. `audit_logs` — Trigger-generated and API-generated JSONB change history
+### Key Features
 
-### SQL Script Files (`/database`)
-- `database/schema.sql` — 12 tables, PKs, FKs, UNIQUE, NOT NULL, CHECK constraints, indexes
-- `database/views.sql` — 5 PostgreSQL views (`vw_blood_inventory_summary`, `vw_emergency_request_queue`, `vw_donor_donation_summary`, `vw_allocation_ledger`, `vw_organ_matching_board`)
-- `database/functions.sql` — `fn_is_abo_compatible`, `fn_check_donor_eligibility`, `fn_calculate_organ_compatibility`, `fn_allocate_blood_unit`
-- `database/triggers.sql` — Auto `updated_at`, post-donation donor cooldown sync, expired-unit allocation guard (`BEFORE INSERT`), and JSONB audit triggers
-- `database/migrations/001_fix_organ_compatibility_and_integrity.sql` — Idempotent, non-destructive migration updating `fn_calculate_organ_compatibility` and enforcing composite FK invariants (applied separately; not executed by `database/init.ts`)
-- `database/seed.sql` — Fictional `[SAMPLE]` records for disposable local development only (destructive `TRUNCATE ... RESTART IDENTITY CASCADE`; sample user accounts are seeded inactive and cannot be used to log in)
+- **Administrator Dashboard:** Overview of system operations, users, hospitals, inventory and allocations.
+- **Blood Inventory Management:** Track blood groups, components, availability, expiry dates and storage information.
+- **Donor Management:** Maintain donor profiles, donation history and eligibility status.
+- **Emergency Blood Requests:** Create, track and prioritize hospital blood requests.
+- **Blood Allocation:** Allocate compatible blood units using transactional database operations.
+- **Organ Donor Registry:** Manage organ donor information, consent and compatibility attributes.
+- **Organ Recipient Registry:** Maintain recipient registration and waiting-list information.
+- **Organ Compatibility Matching:** Academic compatibility scoring using ABO and HLA information.
+- **Allocation History:** Track blood and organ allocation records.
+- **DBMS Lab & Demo:** Demonstrate database tables, foreign keys, views, joins, aggregate queries, subqueries, triggers, functions, transactions and referential integrity.
 
----
+### User Roles
 
-## Database Setup (Free PostgreSQL)
+| Role | Responsibilities |
+|---|---|
+| Administrator | System administration and complete operational access |
+| Blood Bank Staff | Donor, inventory, request and allocation operations |
+| Hospital Staff | Hospital-specific requests and authorized inventory access |
 
-> **WARNING — Destructive Seed Script:** `database/seed.sql` is destructive and executes `TRUNCATE TABLE ... RESTART IDENTITY CASCADE`, permanently erasing all existing data and resetting identity sequences. It must **only** be used with a disposable, freshly created local development database. **Never** run `database/seed.sql` (or `npm run db:setup` without `-- --schema-only`) against the existing Neon database or any database containing records that must be preserved.
+## Technology Stack
 
-### Option A: Free Cloud PostgreSQL (Neon or Supabase)
-1. Create a free PostgreSQL database on [Neon](https://neon.tech) or [Supabase](https://supabase.com).
-2. Copy your PostgreSQL connection string (`postgresql://<user>:<password>@<host>:5432/<dbname>?sslmode=require`).
+| Layer | Technologies |
+|---|---|
+| Frontend | React 19, TypeScript |
+| Styling | Tailwind CSS v4 |
+| Icons | Lucide React |
+| Backend | Node.js, Express.js |
+| Database | PostgreSQL |
+| Database Driver | node-postgres (`pg`) |
+| Authentication | scrypt password hashing, HMAC-SHA256 bearer token authentication |
+| Security | Role-based access control, input validation, CSRF protection and security headers |
+| Build Tool | Vite |
+| Package Manager | Bun |
+| Hosting | Render |
+| Cloud Database | Neon PostgreSQL |
+| Version Control | Git and GitHub |
 
-### Option B: Local PostgreSQL
-1. Ensure PostgreSQL 15+ is installed and running locally.
-2. Create a fresh disposable local database:
-   ```sql
-   CREATE DATABASE bloodlink;
-   ```
-3. Connection string:
-   ```text
-   postgresql://<user>:<password>@localhost:5432/bloodlink
-   ```
+## System Architecture
 
----
+The application follows a full-stack client-server architecture.
 
-## Local Development Setup
+1. React frontend provides the user interface.
+2. Express backend handles authentication, authorization and API requests.
+3. PostgreSQL stores application records and enforces relational integrity.
+4. PostgreSQL functions, views and triggers implement database operations and business rules.
+5. Render hosts the application, while Neon provides the cloud PostgreSQL database.
 
-1. **Install dependencies:**
-   ```bash
-   npm install
-   ```
+## PostgreSQL Database Design
 
-2. **Configure environment variables:**
-   Copy `.env.example` to `.env` and fill in your local values (leave secrets out of version control):
-   ```env
-   DATABASE_URL="postgresql://<user>:<password>@<host>:5432/bloodlink?sslmode=require"
-   PGSSLMODE=require
-   DONATION_COOLDOWN_DAYS=90
-   SESSION_SECRET=
-   ```
-   *(Generate a 32+ character `SESSION_SECRET` with `openssl rand -hex 32`. For local PostgreSQL without SSL, set `PGSSLMODE=disable`.)*
+The database contains **12 normalized relational tables designed around Third Normal Form (3NF)**.
 
-3. **Initialize PostgreSQL schema, views, functions, and triggers (`tsx database/init.ts`):**
-   - **Schema only (`--schema-only` supported by `database/init.ts`, skips `seed.sql`):**
-     ```bash
-     npm run db:setup -- --schema-only
-     ```
-     Executes in order: `database/schema.sql` → `database/views.sql` → `database/functions.sql` → `database/triggers.sql` (non-destructive; does **not** run `database/seed.sql`).
-   - **Full disposable local setup (includes destructive `seed.sql`):**
-     ```bash
-     npm run db:setup
-     ```
-     Executes in order: `database/schema.sql` → `database/views.sql` → `database/functions.sql` → `database/triggers.sql` → `database/seed.sql` (`TRUNCATE TABLE ... RESTART IDENTITY CASCADE`).
-   - *(Note: `database/init.ts` does not execute `database/migrations/001_fix_organ_compatibility_and_integrity.sql`. On a newly created database, run that migration file manually via `psql` after schema initialization if desired, or run all SQL files manually in `psql` in order: `schema.sql` → `views.sql` → `functions.sql` → `triggers.sql` → `migrations/001_fix_organ_compatibility_and_integrity.sql`, and optionally `seed.sql` on a disposable local database only.)*
+| Table | Purpose |
+|---|---|
+| `hospitals` | Partner hospitals and emergency contact information |
+| `users` | Staff accounts, credentials and role assignments |
+| `donors` | Blood donor profiles and eligibility information |
+| `donations` | Blood donation collection records |
+| `blood_inventory` | Blood units, components, expiry dates and storage details |
+| `blood_requests` | Hospital blood requests and fulfillment information |
+| `blood_allocations` | Transactional allocation of blood units |
+| `organ_donors` | Organ donor registry and compatibility attributes |
+| `organ_recipients` | Organ recipient registry and waiting-list information |
+| `organ_matches` | Donor-recipient compatibility results |
+| `organ_allocations` | Organ allocation records |
+| `audit_logs` | JSONB-based audit history |
 
-   **Note on Sample Seed Accounts:** The sample user rows in `database/seed.sql` are seeded inactive (`is_active = FALSE`) with `DISABLED_PLACEHOLDER_HASH_NOT_FOR_LOGIN` and **cannot be used to log in**. No default credentials or reusable password hashes are provided.
+### Database Concepts Implemented
 
-4. **Available `package.json` scripts & starting the server:**
-   - Start full-stack development server (port 3000, runs `tsx server.ts`):
-     ```bash
-     npm run dev
-     ```
-   - Type-check TypeScript (`tsc --noEmit`):
-     ```bash
-     npm run lint
-     ```
-   - Build frontend bundle (`vite build`):
-     ```bash
-     npm run build
-     ```
-   - Start production server (`node server.ts`):
-     ```bash
-     npm start
-     ```
-   Open `http://localhost:3000`.
+- Primary keys and foreign keys.
+- UNIQUE, NOT NULL and CHECK constraints.
+- Composite foreign-key constraints.
+- Database indexes.
+- One-to-one and one-to-many relationships.
+- INNER JOIN and LEFT JOIN operations.
+- GROUP BY and HAVING clauses.
+- Correlated subqueries.
+- Aggregate functions.
+- PostgreSQL views.
+- PL/pgSQL functions.
+- Database triggers.
+- Transactions and rollback.
+- Referential integrity enforcement.
 
----
+## PostgreSQL Views
 
-## DBMS Professor Review Checklist
+The project implements five PostgreSQL views:
 
-Navigate to **DBMS Lab & Demo** inside the dashboard to demonstrate:
-- **Tables & Foreign Keys:** Live query against `information_schema.tables` and `table_constraints`.
-- **Views:** Execute live `SELECT * FROM vw_*` across all 5 PostgreSQL views.
-- **Joins, Aggregates & Subqueries:** Run multi-table joins, `GROUP BY ... HAVING`, and correlated subqueries with execution time.
-- **Triggers & Functions:** Record a donation to watch `trg_after_donation_insert` sync cooldown status and `audit_logs`.
-- **Transactions & Rollback:** Click **Run Live Rollback Simulation** to execute `BEGIN` → preliminary write → intentional trigger failure → `ROLLBACK` → verify zero partial mutation.
-- **Referential Integrity:** Click **Test Foreign Key Protection** to verify PostgreSQL error `23503` (`ON DELETE RESTRICT`) blocks deleting a hospital with dependent requests.
+1. `vw_blood_inventory_summary` — Aggregated inventory and stock information.
+2. `vw_emergency_request_queue` — Emergency requests with hospital and availability details.
+3. `vw_donor_donation_summary` — Donor donation history and aggregate statistics.
+4. `vw_allocation_ledger` — Joined blood allocation records and related information.
+5. `vw_organ_matching_board` — Donor-recipient matching information.
 
----
+## Database Functions and Triggers
 
-## Free GitHub & Deployment Guide
+### Functions
 
-1. **Push to GitHub:**
-   ```bash
-   git init
-   git add .
-   git commit -m "Initial commit: BloodLink PostgreSQL DBMS application"
-   git branch -M main
-   git remote add origin https://github.com/<your-username>/bloodlink.git
-   git push -u origin main
-   ```
-   *(`.env` is already ignored by `.gitignore`; never commit database credentials.)*
+- `fn_is_abo_compatible`
+- `fn_check_donor_eligibility`
+- `fn_calculate_organ_compatibility`
+- `fn_allocate_blood_unit`
 
-2. **Deploy Backend + Frontend on a Node.js Host (e.g., Render Web Service):**
-   - Connect your GitHub repository.
-   - **Build Command:** `npm install && npm run build` *(executes `vite build`)*
-   - **Start Command:** `npm start` *(executes `node server.ts` as defined in `package.json`; requires Node.js 22.18+ where native TypeScript type-stripping is enabled by default)*
-   - **Environment Variables:**
-     - `NODE_ENV=production`
-     - `DATABASE_URL=<your PostgreSQL connection URI>`
-     - `PGSSLMODE=require`
-     - `SESSION_SECRET=<32+ character cryptographic secret>`
-     - `DONATION_COOLDOWN_DAYS=90`
+### Triggers
+
+- Automatic `updated_at` timestamp maintenance.
+- Donor cooldown synchronization after donation insertion.
+- Prevention of allocation of expired blood units.
+- JSONB-based audit logging.
+
+## SQL Source Files
+
+All database scripts are organized in the `/database` directory.
+
+| File | Description |
+|---|---|
+| `database/schema.sql` | Table definitions, constraints and indexes |
+| `database/views.sql` | Five PostgreSQL views |
+| `database/functions.sql` | PL/pgSQL functions |
+| `database/triggers.sql` | Database triggers and audit operations |
+| `database/migrations/001_fix_organ_compatibility_and_integrity.sql` | Compatibility function and composite integrity corrections |
+| `database/seed.sql` | Fictional sample data for disposable development databases only |
+| `database/init.ts` | Database initialization utility |
+
+## DBMS Demonstration
+
+The application includes a **DBMS Lab & Demo** section to demonstrate practical database concepts.
+
+### 1. Tables and Foreign Keys
+- Inspect database tables and constraints using PostgreSQL information schema queries.
+- Demonstrate primary keys and foreign-key relationships.
+
+### 2. PostgreSQL Views
+- Execute queries against all five database views.
+- Observe joined and aggregated results.
+
+### 3. Joins, Aggregates and Subqueries
+- Multi-table JOIN operations.
+- GROUP BY and HAVING queries.
+- Correlated subqueries.
+- Aggregate calculations.
+
+### 4. Triggers and Functions
+- Demonstrate automatic donor cooldown updates after donation insertion
