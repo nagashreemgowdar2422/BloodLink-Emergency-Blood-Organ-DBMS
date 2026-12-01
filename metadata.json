@@ -1,0 +1,6 @@
+{
+  "name": "BloodLink",
+  "description": "BloodLink — Emergency Blood Bank & Organ Matching Management System with PostgreSQL DBMS",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

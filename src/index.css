@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-burgundy: #542B3A;
+  --color-burgundy-dark: #3F1F2B;
+  --color-dusty-rose: #C58F9D;
+  --color-blush: #F3E5E7;
+  --color-cream: #FAF6F2;
+  --color-mauve: #A77C91;
+  --color-alert-red: #D94B52;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: #FAF6F2;
+    color: #24171C;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.card-surface {
+  background-color: #FFFFFF;
+  border: 1px solid #E9DDE1;
+  border-radius: 0.875rem;
+  box-shadow: 0 2px 10px -3px rgba(84, 43, 58, 0.06);
+}
