@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { query } from '../db.ts';
-import { AuthRequest, requireAssignedHospitalId, requireAuth } from '../auth.ts';
+import { type AuthRequest, requireAssignedHospitalId, requireAuth } from '../auth.ts';
 
 const router = Router();
 

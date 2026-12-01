@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import { Router } from 'express';
 import { query, withTransaction } from '../db.ts';
-import { AuthRequest, requireAuth, requireRole } from '../auth.ts';
+import { type AuthRequest, requireAuth, requireRole } from '../auth.ts';
 import { AppError } from '../errors.ts';
 import {
   BLOOD_GROUPS,

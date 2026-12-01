@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { Router } from 'express';
 import { getPool, query, withTransaction } from '../db.ts';
-import { AuthRequest, requireAuth, requireRole } from '../auth.ts';
+import { type AuthRequest, requireAuth, requireRole } from '../auth.ts';
 import { AppError } from '../errors.ts';
 
 const router = Router();

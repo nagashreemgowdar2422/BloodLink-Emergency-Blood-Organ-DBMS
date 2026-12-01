@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { query, withTransaction } from '../db.ts';
 import {
-  AuthRequest,
+  type AuthRequest,
   clearSessionCookie,
   extractTokenFromRequest,
   hashPassword,
@@ -9,7 +9,7 @@ import {
   requireRole,
   setSessionCookie,
   signToken,
-  UserRole,
+  type UserRole,
   VALID_ROLES,
   validateEmail,
   validatePasswordStrength,

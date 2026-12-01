@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { query, withTransaction } from '../db.ts';
-import { AuthRequest, requireAssignedHospitalId, requireAuth, requireRole } from '../auth.ts';
+import { type AuthRequest, requireAssignedHospitalId, requireAuth, requireRole } from '../auth.ts';
 import { AppError } from '../errors.ts';
 import { BLOOD_ALLOCATION_STATUSES, assertEnum, parsePositiveInt } from '../validation.ts';
 
